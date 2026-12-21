@@ -234,8 +234,11 @@ class SpatialVLAProcessor(ProcessorMixin):
         normalized_action_chunks = self.action_tokenizer.decode_token_ids_to_actions(predicted_action_token_ids)
 
         if unnorm_key is None:
-            logger.warning(f"unnorm_key {unnorm_key} is not in statistics, use next one")
-            unnorm_key = next(self.statistics.keys())
+            if not self.statistics:
+                raise ValueError("Cannot decode actions without normalization statistics.")
+            if len(self.statistics) > 1:
+                raise ValueError(f"Specify unnorm_key to select one of {list(self.statistics)}.")
+            unnorm_key = next(iter(self.statistics))
         action_norm_stats = self.statistics[unnorm_key]["action"]
 
         action_dim = len(action_norm_stats["q01"])
